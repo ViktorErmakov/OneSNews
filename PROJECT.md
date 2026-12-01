@@ -324,7 +324,7 @@ write_day.py  →  data/days/YYYY-MM-DD.json + data/index.json
 - Хостинг: GitHub Pages. В `_site` попадают только публичные файлы (HTML, CSS, JS, `data/`, иконки, README/PROJECT, `CNAME`). `agent/`, `tests/` и `sources.yaml` на сайт не попадают. Падение тестов блокирует деплой; HTML-отчёт — артефакт job `test`.
 - Домен: `enterprisehub.dev` (`CNAME` + DNS у регистратора на IP GitHub Pages).
 - Обычный push в `main` и PR: `.github/workflows/pages.yml` (тесты, затем деплой).
-- Расписание и ручной сбор: `.github/workflows/collect.yml` — collect → test → deploy → telegram в одном прогоне (push бота сам по себе деплой не запускает).
+- Расписание и ручной сбор: `.github/workflows/collect.yml` — collect → test → deploy → telegram в одном прогоне (push бота сам по себе деплой не запускает). Повторный запуск берёт текущий `main`, а не SHA исходного прогона: иначе коммит дня уже в ветке и `git push` падает, хотя первая попытка сайт и канал уже обновила.
 
 ### Telegram-канал
 

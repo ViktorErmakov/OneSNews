@@ -29,8 +29,13 @@ jobs:
       day_files: ${{ steps.commit.outputs.day_files }}
       dates: ${{ steps.collect_run.outputs.dates }}
     steps:
+      # Повтор прогона иначе остаётся на SHA исходного запуска. Ночной коммит
+      # уже в main, и git push с того SHA отвергается, хотя сайт и канал обновлены.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -59,7 +64,9 @@ jobs:
             exit 0
           fi
           git commit -m "Add digest for yesterday"
-          git push
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
