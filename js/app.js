@@ -17,6 +17,8 @@
 		searchOpen: false,
 		searchHistory: [],
 		readMap: {},
+		favoriteMap: {},
+		favorites: false,
 		collapsedSections: {},
 		feedScrollY: 0,
 		keepFeedScroll: false,
@@ -25,6 +27,8 @@
 	const READ_KEY = 'ones-read';
 	const READ_MAX = 500;
 	const READ_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+	const FAVORITES_KEY = 'ones-favorites';
+	const FAVORITES_MAX = 300;
 	const SEARCH_HISTORY_KEY = 'ones-search-history';
 	const SEARCH_HISTORY_MAX = 8;
 	const LAST_DATE_KEY = 'ones-last-date';
@@ -55,6 +59,7 @@
 		searchInput: document.querySelector('#feed-search'),
 		searchClear: document.querySelector('#search-clear'),
 		searchHistory: document.querySelector('#search-history'),
+		favoritesFilter: document.querySelector('#favorites-filter'),
 		settingsOverlay: document.querySelector('#settings-overlay'),
 		settingsOpen: document.querySelector('#settings-open'),
 		settingsClose: document.querySelector('#settings-close'),
@@ -99,6 +104,11 @@
 	const EXTERNAL_SVG =
 		'<svg class="external-icon" viewBox="0 0 24 24" aria-hidden="true">' +
 		'<path d="M14 5h5v5M19 5l-9 9M11 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V13"/>' +
+		'</svg>';
+
+	const HEART_SVG =
+		'<svg class="fav-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+		'<path d="M12 20.4c-.3 0-6.8-4.1-8.8-7.7C1.6 10.2 2.4 6.6 5.5 5.6c1.8-.6 3.6.1 4.7 1.6L12 9.1l1.8-1.9c1.1-1.5 2.9-2.2 4.7-1.6 3.1 1 3.9 4.6 2.3 7.1-2 3.6-8.5 7.7-8.8 7.7z"/>' +
 		'</svg>';
 
 	function flagSvg(code) {
@@ -410,13 +420,6 @@
 		return true;
 	}
 
-	function unmarkRead(id) {
-		if (!id || !isRead(id)) return false;
-		delete state.readMap[id];
-		saveReadMap();
-		return true;
-	}
-
 	function markCardReadFromEvent(event) {
 		const link = event.target.closest && event.target.closest('.card-title a');
 		if (!link || !els.feed.contains(link)) return;
@@ -427,15 +430,99 @@
 		if (card) card.classList.add('is-read');
 	}
 
-	function unmarkCardFromEvent(event) {
-		const badge = event.target.closest && event.target.closest('.read-badge');
-		if (!badge || !els.feed.contains(badge)) return false;
-		const card = badge.closest('.card');
-		const id = card && card.getAttribute('data-id');
-		if (!id) return false;
-		unmarkRead(id);
-		if (card) card.classList.remove('is-read');
+	function loadFavorites() {
+		try {
+			const parsed = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '{}');
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				state.favoriteMap = parsed;
+			}
+		} catch (err) {
+			state.favoriteMap = {};
+		}
+		const before = Object.keys(state.favoriteMap).length;
+		pruneFavorites();
+		if (Object.keys(state.favoriteMap).length !== before) saveFavorites();
+	}
+
+	function pruneFavorites() {
+		const entries = Object.entries(state.favoriteMap).filter(([, item]) => {
+			return (
+				item &&
+				typeof item === 'object' &&
+				typeof item.url === 'string' &&
+				item.url &&
+				typeof item.savedAt === 'number'
+			);
+		});
+		entries.sort((a, b) => b[1].savedAt - a[1].savedAt);
+		state.favoriteMap = Object.fromEntries(entries.slice(0, FAVORITES_MAX));
+	}
+
+	function saveFavorites() {
+		pruneFavorites();
+		try {
+			localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favoriteMap));
+		} catch (err) {
+			/* ignore quota / private mode */
+		}
+	}
+
+	function isFavorite(url) {
+		return Boolean(url && state.favoriteMap[url]);
+	}
+
+	function addFavorite(item) {
+		const url = String((item && item.url) || '').trim();
+		if (!url) return;
+		state.favoriteMap[url] = {
+			id: String(item.id || ''),
+			title: String(item.title || ''),
+			summary: String(item.summary || ''),
+			url,
+			author: String(item.author || ''),
+			source_name: String(item.source_name || ''),
+			source_type: String(item.source_type || 'other'),
+			language: String(item.language || ''),
+			date: String(item.date || state.date || ''),
+			savedAt: Date.now(),
+		};
+		pruneFavorites();
+		saveFavorites();
+	}
+
+	function removeFavorite(url) {
+		if (!url || !state.favoriteMap[url]) return;
+		delete state.favoriteMap[url];
+		saveFavorites();
+	}
+
+	function toggleFavoriteFromEvent(event) {
+		const btn = event.target.closest && event.target.closest('.fav-btn');
+		if (!btn || !els.feed.contains(btn)) return false;
+		event.preventDefault();
+		const url = btn.getAttribute('data-url') || '';
+		if (!url) return true;
+		if (isFavorite(url)) {
+			removeFavorite(url);
+		} else {
+			const item = allDayItems().find((entry) => String(entry.url || '') === url);
+			if (item) addFavorite(item);
+		}
+		renderFeed();
 		return true;
+	}
+
+	function syncFavoritesButton() {
+		if (!els.favoritesFilter) return;
+		els.favoritesFilter.setAttribute('aria-pressed', state.favorites ? 'true' : 'false');
+		els.favoritesFilter.classList.toggle('is-on', state.favorites);
+	}
+
+	function setFavoritesMode(on) {
+		state.favorites = Boolean(on);
+		syncFavoritesButton();
+		renderFeed();
+		window.scrollTo(0, 0);
 	}
 
 	function labelOf(list, code) {
@@ -937,8 +1024,9 @@
 	}
 
 	function renderCard(item) {
-		const showSourceChip = !state.source && availableSources().length > 1;
+		const showSourceChip = !state.favorites && !state.source && availableSources().length > 1;
 		const read = isRead(item.id);
+		const saved = isFavorite(item.url);
 		const terms = searchTerms();
 		const titleHtml = highlightText(item.title, terms);
 		const summaryHtml = highlightText(item.summary, terms);
@@ -949,10 +1037,13 @@
 				`title="${escapeHtml(t('filterSource', { name: sourceName }))}" ` +
 				`aria-label="${escapeHtml(t('filterSource', { name: sourceName }))}">${escapeHtml(sourceName)}</button>`
 			: '';
+		const sourceLabel = state.favorites
+			? `<span class="chip card-source">${escapeHtml(sourceName)}</span>`
+			: sourceChip;
 		const itemLanguage = String(item.language || '').trim();
 		const itemLanguageLabel = languageLabel(itemLanguage);
 		const languageMark =
-			!state.language && itemLanguage
+			(state.favorites || !state.language) && itemLanguage
 				? `<span class="card-lang">${flagSvg(itemLanguage)}` +
 					`<span class="card-lang-name">${escapeHtml(itemLanguageLabel)}</span></span>`
 				: '';
@@ -967,20 +1058,27 @@
 		const summaryBlock = String(item.summary || '').trim()
 			? `<p class="card-summary">${summaryHtml}</p>`
 			: '';
+		const favLabel = saved ? t('favoriteOn') : t('favoriteAdd');
+		const favButton = String(item.url || '').trim()
+			? `<button type="button" class="fav-btn" data-url="${escapeHtml(item.url)}" ` +
+				`aria-pressed="${saved ? 'true' : 'false'}" ` +
+				`aria-label="${escapeHtml(favLabel)}">` +
+				HEART_SVG +
+				`<span class="fav-btn-label">${escapeHtml(favLabel)}</span>` +
+				`</button>`
+			: '';
 		return (
-			`<article class="card${read ? ' is-read' : ''}" data-id="${escapeHtml(item.id)}">` +
+			`<article class="card${read ? ' is-read' : ''}${saved ? ' is-saved' : ''}" data-id="${escapeHtml(item.id)}" data-url="${escapeHtml(item.url)}">` +
 			languageMark +
 			`<h3 class="card-title"><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" ` +
 			`aria-label="${escapeHtml(t('opensNewTab', { title: item.title }))}">${titleHtml}${EXTERNAL_SVG}</a></h3>` +
 			summaryBlock +
 			`<div class="card-meta">` +
-			sourceChip +
+			sourceLabel +
 			authorHtml +
-			`<button type="button" class="read-badge" ` +
-			`aria-label="${escapeHtml(t('unmarkRead'))}">` +
-			`<span class="read-badge-state">${escapeHtml(t('read'))}</span>` +
-			`<span class="read-badge-undo" aria-hidden="true">${escapeHtml(t('readUndo'))}</span>` +
-			`</button>` +
+			`<div class="card-actions">` +
+			favButton +
+			`</div>` +
 			`</div>` +
 			`</article>`
 		);
@@ -1041,7 +1139,102 @@
 			.join('');
 	}
 
+	function renderSections(items, idPrefix) {
+		const parts = [];
+		sourceTypes().forEach((section) => {
+			const sectionItems = orderedSectionItems(items.filter((item) => item.source_type === section.code));
+			if (!sectionItems.length) return;
+			const slug = idPrefix ? `${idPrefix}-${section.code}` : section.code;
+			const code = escapeHtml(slug);
+			const collapsed = isSectionCollapsed(slug);
+			parts.push(`<section class="section${collapsed ? ' is-collapsed' : ''}" id="section-${code}">`);
+			parts.push(
+				`<h2 class="section-title">` +
+					`<button type="button" class="section-toggle" aria-expanded="${collapsed ? 'false' : 'true'}" ` +
+					`aria-controls="section-${code}-cards">` +
+					SECTION_CHEVRON +
+					`<span class="section-toggle-label">${escapeHtml(section.label)}</span>` +
+					`</button></h2>`,
+			);
+			parts.push(`<div class="cards" id="section-${code}-cards">${renderSourceGroups(sectionItems)}</div>`);
+			parts.push(`</section>`);
+		});
+		return parts.join('');
+	}
+
+	function favoriteItems() {
+		const terms = searchTerms();
+		return Object.values(state.favoriteMap).filter(
+			(item) => item && item.url && itemMatchesQuery(item, terms),
+		);
+	}
+
+	function renderFavoritesEmpty() {
+		const hasAny = Object.keys(state.favoriteMap).length > 0;
+		if (hasAny && state.query.trim()) {
+			return (
+				`<p class="empty">` +
+				`<span class="empty-lead">${escapeHtml(t('empty.query', { query: state.query.trim() }))}</span>` +
+				`<span class="empty-hint">${escapeHtml(t('empty.queryHint'))}</span>` +
+				`</p>`
+			);
+		}
+		return (
+			`<p class="empty">` +
+			`<span class="empty-lead">${escapeHtml(t('empty.favorites'))}</span>` +
+			`<span class="empty-hint">${escapeHtml(t('empty.favoritesHint'))}</span>` +
+			`</p>`
+		);
+	}
+
+	function renderFavoritesFeed() {
+		const items = favoriteItems();
+		renderDayHero([], {});
+		if (!items.length) {
+			els.feed.innerHTML = renderFavoritesEmpty();
+			syncAnotherDay();
+			return;
+		}
+		const byDate = new Map();
+		items.forEach((item) => {
+			const date = String(item.date || '');
+			if (!byDate.has(date)) byDate.set(date, []);
+			byDate.get(date).push(item);
+		});
+		const dates = Array.from(byDate.keys()).sort((a, b) => {
+			if (a === b) return 0;
+			if (!a) return 1;
+			if (!b) return -1;
+			return a < b ? 1 : -1;
+		});
+		els.feed.innerHTML = dates
+			.map((date) => {
+				const dayItems = byDate
+					.get(date)
+					.slice()
+					.sort((a, b) =>
+						String(a.id || '').localeCompare(String(b.id || ''), undefined, { numeric: true }),
+					);
+				const title = date ? formatDateLabel(date) : t('date');
+				const slug = date || 'undated';
+				return (
+					`<section class="fav-day" id="fav-${escapeHtml(slug)}">` +
+					`<h2 class="fav-day-title">${escapeHtml(title)}</h2>` +
+					renderSections(dayItems, slug) +
+					`</section>`
+				);
+			})
+			.join('');
+		syncAnotherDay();
+	}
+
 	function renderFeed() {
+		syncFavoritesButton();
+		if (state.favorites) {
+			renderFavoritesFeed();
+			return;
+		}
+
 		if (!state.currentDay) {
 			els.feed.innerHTML = '';
 			renderDayHero([], {});
@@ -1063,26 +1256,7 @@
 			return;
 		}
 
-		const parts = [];
-		sourceTypes().forEach((section) => {
-			const sectionItems = orderedSectionItems(items.filter((item) => item.source_type === section.code));
-			if (!sectionItems.length) return;
-			const code = escapeHtml(section.code);
-			const collapsed = isSectionCollapsed(section.code);
-			parts.push(`<section class="section${collapsed ? ' is-collapsed' : ''}" id="section-${code}">`);
-			parts.push(
-				`<h2 class="section-title">` +
-					`<button type="button" class="section-toggle" aria-expanded="${collapsed ? 'false' : 'true'}" ` +
-					`aria-controls="section-${code}-cards">` +
-					SECTION_CHEVRON +
-					`<span class="section-toggle-label">${escapeHtml(section.label)}</span>` +
-					`</button></h2>`,
-			);
-			parts.push(`<div class="cards" id="section-${code}-cards">${renderSourceGroups(sectionItems)}</div>`);
-			parts.push(`</section>`);
-		});
-
-		els.feed.innerHTML = parts.join('') || renderEmpty();
+		els.feed.innerHTML = renderSections(items, '') || renderEmpty();
 		syncAnotherDay();
 	}
 
@@ -1122,6 +1296,10 @@
 
 	function syncAnotherDay() {
 		if (!els.anotherDay) return;
+		if (state.favorites) {
+			els.anotherDay.hidden = true;
+			return;
+		}
 		const older = neighborArchiveDate(1);
 		const newer = neighborArchiveDate(-1);
 		fillDayLink(els.anotherDayPrev, older);
@@ -1838,6 +2016,7 @@
 	async function init() {
 		syncChannelLink();
 		loadReadMap();
+		loadFavorites();
 		loadSearchHistory();
 		bindChromeHeight();
 		bindDatePicker();
@@ -1853,6 +2032,11 @@
 			});
 		}
 		bindSearch();
+		if (els.favoritesFilter) {
+			els.favoritesFilter.addEventListener('click', () => {
+				setFavoritesMode(!state.favorites);
+			});
+		}
 		bindListPicker(els.langBtn, els.langList, setLanguage);
 		bindListPicker(els.sourceBtn, els.sourceList, setSource);
 		bindSettingsOverlay();
@@ -1892,7 +2076,7 @@
 
 		els.feed.addEventListener('click', (event) => {
 			if (toggleSectionFromEvent(event)) return;
-			if (unmarkCardFromEvent(event)) return;
+			if (toggleFavoriteFromEvent(event)) return;
 			markCardReadFromEvent(event);
 			const chip = event.target.closest('.chip[data-filter]');
 			if (!chip) return;

@@ -45,9 +45,9 @@
 			feed: 'Лента',
 			toTop: 'Наверх',
 			feedback: 'Пожелания',
-			read: 'Прочитано',
-			readUndo: 'Отменить',
-			unmarkRead: 'Снять отметку «прочитано»',
+			favorites: 'Избранное',
+			favoriteAdd: 'В избранное',
+			favoriteOn: 'В избранном',
 			opensNewTab: '{title} (откроется в новой вкладке)',
 			filterSource: 'Фильтр по источнику: {name}',
 			calendarPrev: 'Предыдущий месяц',
@@ -63,6 +63,8 @@
 				filtersHint: 'Снимите фильтр источника либо выберите другую дату.',
 				query: 'Ничего не найдено по запросу «{query}».',
 				queryHint: 'Измените слова или сбросьте поиск.',
+				favorites: 'В избранном пока пусто.',
+				favoritesHint: 'Нажмите сердечко на карточке, чтобы сохранить статью.',
 			},
 			status: {
 				noDates: 'Нет опубликованных дней в data/days',
@@ -129,6 +131,8 @@
 					'<strong>Колонки</strong> (<code>ones-columns</code>) — карточки ленты в одну колонку или в несколько, если вы переключили раскладку.',
 				privacyRead:
 					'<strong>Прочитанное</strong> (<code>ones-read</code>) — идентификаторы открытых карточек и время отметки, не больше 500 записей и 90 дней.',
+				privacyFavorites:
+					'<strong>Избранное</strong> (<code>ones-favorites</code>) — сохранённые карточки: ссылка, заголовок, описание, источник, язык, дата и время сохранения, не больше 300 записей.',
 				privacySearch:
 					'<strong>Поиск</strong> (<code>ones-search-history</code>) — до восьми недавних запросов.',
 				privacyDate:
@@ -195,9 +199,9 @@
 			feed: 'Feed',
 			toTop: 'Back to top',
 			feedback: 'Feedback',
-			read: 'Read',
-			readUndo: 'Undo',
-			unmarkRead: 'Remove read mark',
+			favorites: 'Favorites',
+			favoriteAdd: 'Add to favorites',
+			favoriteOn: 'In favorites',
 			opensNewTab: '{title} (opens in a new tab)',
 			filterSource: 'Filter by source: {name}',
 			calendarPrev: 'Previous month',
@@ -212,6 +216,8 @@
 				filtersHint: 'Clear the source filter or pick another date.',
 				query: 'Nothing found for “{query}”.',
 				queryHint: 'Change the words or clear the search.',
+				favorites: 'Nothing saved yet.',
+				favoritesHint: 'Tap the heart on a card to save the article.',
 			},
 			status: {
 				noDates: 'No published days in data/days',
@@ -278,6 +284,8 @@
 					'<strong>Columns</strong> (<code>ones-columns</code>) — feed cards in one column or several, if you switched the layout.',
 				privacyRead:
 					'<strong>Read marks</strong> (<code>ones-read</code>) — ids of opened cards and the time of the mark, at most 500 entries and 90 days.',
+				privacyFavorites:
+					'<strong>Favorites</strong> (<code>ones-favorites</code>) — saved cards: link, title, summary, source, language, date and the time you saved them, at most 300 entries.',
 				privacySearch:
 					'<strong>Search</strong> (<code>ones-search-history</code>) — up to eight recent queries.',
 				privacyDate:
