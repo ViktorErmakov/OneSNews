@@ -180,3 +180,51 @@ video:
       fetch: youtube_rss
       language: ru
       enabled: true
+    - name: "Василий про 1С"
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCu6S5RuVCHkv4XAFweD0inQ"
+      home: "https://www.youtube.com/@VasiliiPro1C"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
+    - name: "Дмитрий Котов | 1С Заметки (youtube)"
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCR90x4LTVrYm54jXV6AO1Yw"
+      home: "https://www.youtube.com/@top_1c"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
+    - name: "Желтый клуб — 1С программирование"
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCO1Vs4ZvpxC7Cke2BIFFDuA"
+      home: "https://www.youtube.com/@yellow_club"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
+    - name: "Develop"
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCnX75eF84mUp6Y7nL2IePIg"
+      home: "https://www.youtube.com/@vasilievi"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
+    - name: "Желтый Чайник 1С (Черненко Виталий)"
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCpyIhjTndEcISXFewaWbxjw"
+      home: "https://www.youtube.com/@JuniorOneS"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
+    - name: "Веселый1С"
+      url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCvtbWjVxUuDEGK_pUeGjnSw"
+      home: "https://www.youtube.com/@Веселый1С"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
+    - name: "OneKanban"
+      url: "https://www.youtube.com/feeds/videos.xml?playlist_id=PL72ZK3MPo9_g1VPLMvZmpn5kdakSudaBA"
+      home: "https://www.youtube.com/playlist?list=PL72ZK3MPo9_g1VPLMvZmpn5kdakSudaBA"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
+    - name: "OneS News"
+      url: "https://www.youtube.com/feeds/videos.xml?playlist_id=PLX5tMq2TCpvk"
+      home: "https://www.youtube.com/playlist?list=PLX5tMq2TCpvk"
+      fetch: youtube_rss
+      language: ru
+      enabled: true
