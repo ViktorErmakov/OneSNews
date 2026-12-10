@@ -344,7 +344,7 @@ html[data-columns='single'] .columns-toggle .columns-icon-multi {
 @media (max-width: 29.99rem) {
 	#settings-open {
 		position: relative;
-		width: 1.7rem;
+		width: 2rem;
 		padding-inline: 0;
 		gap: 0;
 	}
@@ -701,6 +701,46 @@ body.settings-open .columns-toggle {
 
 	.brand-sub {
 		font-size: 0.65rem;
+	}
+
+	.search-toggle,
+	.site-link {
+		width: 2rem;
+		height: 2rem;
+	}
+
+	.search-toggle .search-icon,
+	.site-link-icon {
+		width: 1.1rem;
+		height: 1.1rem;
+	}
+
+	.top-nav .picker-compact .picker-btn {
+		min-height: 2rem;
+		height: 2rem;
+		padding: 0 0.5rem;
+	}
+
+	.theme-toggle {
+		height: 2rem;
+	}
+
+	.theme-toggle-track {
+		height: 1.45rem;
+	}
+
+	.theme-icon {
+		width: 0.85rem;
+		height: 0.85rem;
+	}
+
+	.theme-toggle-thumb {
+		width: 1.2rem;
+		height: 1.2rem;
+	}
+
+	[data-theme='dark'] .theme-toggle-thumb {
+		transform: translate(1.45rem, -50%);
 	}
 }
 
