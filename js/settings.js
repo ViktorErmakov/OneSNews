@@ -21,6 +21,27 @@
 		});
 	})();
 
+	function openDetailsAround(node) {
+		let current = node;
+		while (current) {
+			if (current.tagName === 'DETAILS') current.open = true;
+			current = current.parentElement;
+		}
+	}
+
+	function openFoldFromHash() {
+		const id = String(location.hash || '').replace(/^#/, '');
+		if (!id) return;
+		const target = document.getElementById(id);
+		if (target) openDetailsAround(target);
+	}
+
+	window.ONES_SETTINGS_FOLD = { openAround: openDetailsAround };
+	if (!document.querySelector('#feed')) {
+		openFoldFromHash();
+		window.addEventListener('hashchange', openFoldFromHash);
+	}
+
 	if (!root || !cfg || !prefs) return;
 
 	function t(key, vars) {

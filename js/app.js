@@ -1892,6 +1892,7 @@
 		const targetId = String(hash || '').replace(/^#/, '');
 		const target = targetId ? document.getElementById(targetId) : null;
 		if (target) {
+			if (window.ONES_SETTINGS_FOLD) window.ONES_SETTINGS_FOLD.openAround(target);
 			target.scrollIntoView();
 		} else {
 			window.scrollTo(0, 0);

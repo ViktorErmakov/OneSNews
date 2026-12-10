@@ -112,6 +112,10 @@
 				channelIn: 'Telegram-канале',
 				channelSuffix: '.',
 				sources: 'Источники',
+				sourcesShort:
+					'Галочка скрывает источник во все дни. Фильтр на главной действует только на открытый день.',
+				sourcesMore: 'Подробнее',
+				aboutFold: 'О сайте',
 				sourcesHow:
 					'Свои тексты не пишем: с сайтов берём заголовок и краткое описание, из Telegram — начало поста. Ссылки ведут на сайты и каналы.',
 				sourcesHelp:
@@ -265,6 +269,10 @@
 				channelIn: 'Telegram channel',
 				channelSuffix: '.',
 				sources: 'Sources',
+				sourcesShort:
+					'A checkbox hides a source on every day. The filter on the home page only affects the open day.',
+				sourcesMore: 'More',
+				aboutFold: 'About',
 				sourcesHow:
 					'We do not write our own copy: from sites we take the title and a short description, from Telegram — the start of the post. Links go to the sites and channels.',
 				sourcesHelp:

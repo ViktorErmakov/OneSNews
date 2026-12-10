@@ -67,6 +67,7 @@ test.describe('Оверлей настроек', () => {
 
 		await page.locator('#settings-open').click();
 		await expect(page.locator('#settings-overlay')).toBeVisible();
+		await page.locator('#privacy-heading').click();
 		await expect
 			.poll(() =>
 				page.evaluate(

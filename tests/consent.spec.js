@@ -92,7 +92,8 @@ test.describe('Конфиденциальность', () => {
 		await page.locator('#settings-open').click();
 		await expect(page.locator('#settings-overlay')).toBeVisible();
 		await expect(page.locator('#settings-heading')).toHaveText('Настройки');
-		await expect(page.locator('#privacy')).toBeVisible();
+		await expect(page.locator('#privacy-heading')).toBeVisible();
+		await expect(page.locator('#privacy')).toBeHidden();
 		await expect(page).not.toHaveURL(/settings(?:\.html)/);
 	});
 

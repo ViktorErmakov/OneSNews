@@ -328,6 +328,40 @@ html[data-columns='single'] .columns-toggle .columns-icon-multi {
 	display: none;
 }
 
+#settings-open {
+	width: auto;
+	gap: 0.35rem;
+	padding-inline: 0.5rem 0.7rem;
+}
+
+.settings-open-label {
+	font-size: 0.82rem;
+	font-weight: 650;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+@media (max-width: 29.99rem) {
+	#settings-open {
+		position: relative;
+		width: 1.7rem;
+		padding-inline: 0;
+		gap: 0;
+	}
+
+	.settings-open-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+}
+
 body.settings-open #settings-open {
 	border-color: var(--accent);
 	background: var(--accent-soft);
@@ -1255,14 +1289,11 @@ body.settings-open .columns-toggle {
 	padding: 1rem;
 	background: var(--surface);
 	border: 1px solid var(--line);
-	border-left-width: 0.1875rem;
-	border-left-color: var(--accent);
 	border-radius: var(--radius);
 	box-shadow: var(--shadow);
 }
 
 .card.is-read {
-	border-left-color: var(--line);
 	box-shadow: none;
 	background: var(--empty-bg);
 }
@@ -1287,7 +1318,6 @@ body.settings-open .columns-toggle {
 
 	.card.is-read:hover {
 		background: color-mix(in srgb, var(--accent-soft) 42%, var(--empty-bg));
-		border-left-color: var(--accent);
 		box-shadow:
 			0 0.65rem 1.4rem var(--glow),
 			var(--shadow);
@@ -1665,6 +1695,43 @@ body.settings-open .columns-toggle {
 
 .about-sources {
 	margin: 0 0 1.1rem;
+}
+
+.settings-fold {
+	margin: 1.1rem 0 0;
+	border-top: 1px solid var(--line);
+	padding-top: 0.85rem;
+}
+
+.about-sources .settings-fold {
+	margin-top: 1.15rem;
+	border-top: 0;
+	padding-top: 0;
+}
+
+.settings-fold summary {
+	cursor: pointer;
+	font-weight: 650;
+	font-size: 1.05rem;
+	line-height: 1.35;
+	color: var(--ink);
+}
+
+.settings-fold summary h2 {
+	display: inline;
+	margin: 0;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+.settings-fold summary:focus-visible {
+	outline: 0.125rem solid var(--accent);
+	outline-offset: 0.125rem;
+	border-radius: 0.35rem;
+}
+
+.settings-fold > :not(summary) {
+	margin-top: 0.75rem;
 }
 
 .about-lang {
