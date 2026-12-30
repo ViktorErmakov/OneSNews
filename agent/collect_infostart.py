@@ -33,7 +33,6 @@ logger = logging.getLogger(__name__)
 CATALOGS = (
 	"https://infostart.ru/1c/articles/",
 	"https://infostart.ru/1c/tools/",
-	"https://infostart.ru/1c/reports/",
 )
 MAX_PAGES = 25
 PAGE_PAUSE_SEC = 0.4
@@ -47,7 +46,6 @@ EDITORIAL_AUTHORS = {
 }
 ARTICLE_RE = re.compile(r"^https?://(?:www\.)?infostart\.ru/1c/articles/\d+/?$", re.I)
 TOOL_RE = re.compile(r"^https?://(?:www\.)?infostart\.ru/1c/tools/\d+/?$", re.I)
-REPORT_RE = re.compile(r"^https?://(?:www\.)?infostart\.ru/1c/reports/\d+/?$", re.I)
 DROP_PATH_RE = re.compile(
 	r"/journal/news/|/support/|/marketplace/|/edu/|/event/",
 	re.I,
@@ -192,7 +190,7 @@ def accept_url(url: str, blob: str) -> bool:
 		return False
 	if ARTICLE_RE.match(url):
 		return True
-	if TOOL_RE.match(url) or REPORT_RE.match(url):
+	if TOOL_RE.match(url):
 		if is_ruble_publication(blob):
 			return False
 		return True

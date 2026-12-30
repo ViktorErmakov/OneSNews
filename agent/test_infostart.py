@@ -4,7 +4,7 @@ import unittest
 
 from bs4 import BeautifulSoup
 
-from collect_infostart import next_catalog_url, readable_text, to_raw_item
+from collect_infostart import accept_url, next_catalog_url, readable_text, to_raw_item
 
 
 TOOLS = "https://infostart.ru/1c/tools/"
@@ -45,6 +45,8 @@ def mojibake(text: str) -> str:
 
 
 SOURCE = {"name": "Infostart", "source_type": "site", "language": "ru"}
+TOOL = "https://infostart.ru/1c/tools/2837200/"
+ARTICLE = "https://infostart.ru/1c/articles/2837200/"
 REPORT = "https://infostart.ru/1c/reports/2837200/"
 
 
@@ -61,7 +63,7 @@ class ReadableTextTests(unittest.TestCase):
 	def test_drops_card_when_text_stays_unreadable(self) -> None:
 		title = mojibake("Прибыль") + "\u4e00"
 		item = to_raw_item(
-			{"title": title, "url": REPORT, "author": "prime9", "snippet": "нормальное описание", "blob": ""},
+			{"title": title, "url": TOOL, "author": "prime9", "snippet": "нормальное описание", "blob": ""},
 			SOURCE,
 			600,
 		)
@@ -71,7 +73,7 @@ class ReadableTextTests(unittest.TestCase):
 		item = to_raw_item(
 			{
 				"title": mojibake("Прибыль после распределения"),
-				"url": REPORT,
+				"url": TOOL,
 				"author": "ho_ope",
 				"snippet": mojibake("Результат сохраняется в Excel."),
 				"blob": "",
@@ -83,6 +85,24 @@ class ReadableTextTests(unittest.TestCase):
 		assert item is not None
 		self.assertEqual(item["title"], "Прибыль после распределения")
 		self.assertEqual(item["snippet"], "Результат сохраняется в Excel.")
+
+
+class AcceptUrlTests(unittest.TestCase):
+	def test_keeps_articles_and_tools(self) -> None:
+		self.assertTrue(accept_url(ARTICLE, ""))
+		self.assertTrue(accept_url(TOOL, "1 стартмани"))
+
+	def test_drops_reports(self) -> None:
+		self.assertFalse(accept_url(REPORT, "1 стартмани"))
+		item = to_raw_item(
+			{"title": "ТОРГ-12", "url": REPORT, "author": "prime9", "snippet": "описание", "blob": ""},
+			SOURCE,
+			600,
+		)
+		self.assertIsNone(item)
+
+	def test_drops_ruble_tools(self) -> None:
+		self.assertFalse(accept_url(TOOL, "1 500 руб"))
 
 
 if __name__ == "__main__":
